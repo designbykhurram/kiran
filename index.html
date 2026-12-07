@@ -33,10 +33,11 @@ button{font-family:inherit}
 .phone{width:420px;height:874px;padding:14px;box-sizing:border-box;border-radius:64px;background:#F7F8FA;border:1px solid #DDE0E6;box-shadow:0 50px 90px rgba(22,35,28,.18),0 8px 24px rgba(22,35,28,.07);opacity:0;transform:translateY(30px)}
 .phone.in{opacity:1;transform:none;transition:opacity .9s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1)}
 .screen{width:390px;height:844px;border-radius:50px;overflow:hidden;position:relative;background:#F3F6F1;isolation:isolate}
-.scr{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .45s cubic-bezier(.22,1,.36,1),visibility 0s linear .45s}
+.scr{isolation:isolate;position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .45s cubic-bezier(.22,1,.36,1),visibility 0s linear .45s}
 .scr.on{opacity:1;visibility:visible;transition:opacity .45s cubic-bezier(.22,1,.36,1),visibility 0s}
 .scr.under{pointer-events:none}
 #scr-Confirm{z-index:5}
+#scr-Notifications{z-index:4}
 .tip{display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:24px;background:rgba(255,255,255,.75);border:1px solid #FFFFFF;font-size:14px;color:#34443A;opacity:0;transition:opacity .6s ease .8s;flex:none}
 .tip.in{opacity:1}
 .tip i{width:9px;height:9px;border-radius:50%;background:#F2B800;box-shadow:0 0 0 0 rgba(242,184,0,.6);animation:dot 1.8s ease-in-out infinite}
@@ -55,14 +56,22 @@ body.bare .phone{padding:0;border:0;border-radius:0;box-shadow:none;background:t
 body.bare .stage{width:390px;height:844px}
 body.bare .screen{border-radius:0}
 @media (prefers-reduced-motion:reduce){.pulse,.float,.tip i{animation:none}.phone,.scr{transition:none}}
+.menu-ovl,.cal-ovl{position:absolute;inset:0;z-index:20;display:none}
+.cal-ovl{background:rgba(232,238,230,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.menu{position:absolute;top:116px;right:20px;width:236px;z-index:21;padding:8px;box-sizing:border-box;border-radius:24px;background:rgba(255,255,255,.96);border:1px solid #FFFFFF;box-shadow:0 20px 50px rgba(30,59,47,.16);display:none;transform-origin:top right}
+.mi{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:0;border-radius:16px;background:transparent;color:#16231C;font:400 14px Inter,sans-serif;text-align:left;cursor:pointer}
+.mi:hover{background:rgba(22,35,28,.05)}
+.cal{position:absolute;left:12px;right:12px;bottom:12px;z-index:21;padding:24px;box-sizing:border-box;border-radius:36px;background:rgba(255,255,255,.96);border:1px solid #FFFFFF;box-shadow:0 -20px 60px rgba(30,59,47,.14);display:none}
+.open .menu,.open .menu-ovl,.copen .cal,.copen .cal-ovl{display:block}
 .g{background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.95);box-shadow:0 12px 32px rgba(30,59,47,.07);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-sizing:border-box}
 .ic{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#FFFFFF;border:1px solid rgba(22,35,28,.06);box-shadow:0 4px 12px rgba(30,59,47,.06);box-sizing:border-box;flex:none}
 .i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.row{display:flex;align-items:center;gap:12px;padding:14px;border-radius:20px;background:rgba(255,255,255,.7);border:1px solid #FFFFFF}
+.row{display:flex;align-items:center;gap:12px;padding:11px;border-radius:20px;background:rgba(255,255,255,.7);border:1px solid #FFFFFF}
 .n{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;background:#FFFFFF;border:1px solid rgba(22,35,28,.06);box-sizing:border-box;flex:none}
 .r{display:flex;align-items:center;gap:12px;padding:10px 0}
 .b{display:flex;flex-direction:column;align-items:center;gap:8px;width:28px;font-size:11px;font-weight:400;color:#66756C}
 .t{flex:1;height:36px;border:0;border-radius:18px;background:transparent;color:#56655C;font:400 13px Inter,sans-serif;cursor:pointer}
+.li{display:flex;align-items:center;gap:12px;padding:12px 0}
 .row2{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:rgba(255,255,255,.7);border:1px solid #FFFFFF}
 .ic.pulse{background:#FFF4CC}
 </style>
@@ -93,15 +102,14 @@ body.bare .screen{border-radius:0}
 </div>
 </div>
 
-<div style="position:relative;z-index:2;padding:10px 20px 0;display:flex;flex-direction:column;gap:12px">
+<div style="position:relative;z-index:2;padding:10px 20px 0;display:flex;flex-direction:column;gap:18px">
 <header style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
 <div>
 <h1 style="margin:0;font-size:26px;font-weight:300">Hello, Hamza</h1>
 <p style="margin:4px 0 0;font-size:13px;color:#56655C;font-weight:400">Mon, 7 Dec · DHA Phase 6, Lahore</p>
 </div>
 <div style="display:flex;gap:8px">
-<button aria-label="Notifications" class="ic" style="width:44px;height:44px;color:#16231C;position:relative;cursor:pointer"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span style="position:absolute;top:10px;right:11px;width:8px;height:8px;border-radius:50%;background:#F2B800"></span></button>
-<div aria-label="Hamza Ali" style="width:44px;height:44px;border-radius:50%;background:#E8DCC8;color:#16231C;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500">HA</div>
+<a href="#Notifications" data-go="Notifications" aria-label="Notifications" class="ic" style="width:44px;height:44px;color:#16231C;position:relative"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span style="position:absolute;top:10px;right:11px;width:8px;height:8px;border-radius:50%;background:#F2B800"></span></a>
 </div>
 </header>
 
@@ -112,14 +120,14 @@ body.bare .screen{border-radius:0}
 </div>
 <div style="font-size:46px;margin-top:6px;line-height:1.1">Rs 1,279</div>
 <p style="margin:4px 0 0;font-size:14px;color:#56655C;font-weight:400">24.6 units from your panels so far</p>
-<svg viewBox="0 0 310 104" width="310" height="104" style="display:block;margin-top:14px" aria-hidden="true">
-<path d="M0 100H310" stroke="rgba(22,35,28,.12)" fill="none"/>
-<path d="M15 100A140 88 0 0 1 295 100" stroke="rgba(22,35,28,.25)" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round" fill="none"/>
-<path d="M15 100A140 88 0 0 1 213.1 19.9" stroke="#E0A800" stroke-width="2" stroke-linecap="round" fill="none"/>
-<circle cx="213.1" cy="19.9" r="15" fill="rgba(242,184,0,.25)"/>
-<circle cx="213.1" cy="19.9" r="7" fill="#F2B800"/>
+<svg viewBox="0 0 310 120" width="310" height="120" style="display:block;margin-top:20px" aria-hidden="true">
+<path d="M0 116H310" stroke="rgba(22,35,28,.12)" fill="none"/>
+<path d="M15 116A140 104 0 0 1 295 116" stroke="rgba(22,35,28,.25)" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round" fill="none"/>
+<path d="M15 116A140 104 0 0 1 213.1 21.4" stroke="#E0A800" stroke-width="2" stroke-linecap="round" fill="none"/>
+<circle cx="213.1" cy="21.4" r="15" fill="rgba(242,184,0,.25)"/>
+<circle cx="213.1" cy="21.4" r="7" fill="#F2B800"/>
 </svg>
-<div style="display:flex;justify-content:space-between;margin-top:8px;font-size:12px;font-weight:400;color:#66756C">
+<div style="display:flex;justify-content:space-between;margin-top:12px;font-size:12px;font-weight:400;color:#66756C">
 <span>Sunrise 6:42 AM</span><span style="color:#9A6600">3h 50m of sun left</span><span>Sunset 5:14 PM</span>
 </div>
 </section>
@@ -132,22 +140,22 @@ body.bare .screen{border-radius:0}
 <div style="display:flex;align-items:center;gap:8px"><span class="ic" style="width:34px;height:34px;color:#34443A"><svg class="i" style="width:17px;height:17px" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span><div><div style="font-size:15px;font-weight:400">4.5 kW</div><div style="font-size:11px;color:#66756C;font-weight:400">To grid</div></div></div>
 </section>
 
-<section class="g" style="border-radius:24px;padding:20px">
+<section class="g" style="border-radius:24px;padding:22px">
 <div style="display:flex;align-items:center;gap:12px">
 <span class="ic" style="color:#C2412D;background:rgba(194,65,45,.08);border-color:rgba(194,65,45,.16)"><svg class="i" viewBox="0 0 24 24"><path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/></svg></span>
 <div style="flex:1"><h2 style="margin:0;font-size:17px;font-weight:400">Output is 14% lower</h2><p style="margin:3px 0 0;font-size:12px;color:#66756C;font-weight:400">Found 12 min ago</p></div>
-<a href="#Health" data-go="Health" aria-label="See why" class="ic" data-hint="a" style="color:#9A6600"><svg class="i" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+<a href="#Health" data-go="Health" aria-label="See why" class="ic" style="color:#9A6600"><svg class="i" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
 </div>
-<p style="margin:12px 0 0;font-size:14px;line-height:1.5;color:#56655C;font-weight:400">A clear day like today should give 28.6 units by now. You have 24.6. Dust is the likely reason.</p>
+<p style="margin:14px 0 0;font-size:14px;line-height:1.5;color:#56655C;font-weight:400">A clear day like today should give 28.6 units by now. You have 24.6. Dust is the likely reason.</p>
 </section>
 </div>
 
 <div style="position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(to bottom, rgba(243,246,241,0), #F3F6F1 75%);z-index:4"></div>
 <nav aria-label="Main" class="g" style="position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:40px;background:rgba(255,255,255,.72);z-index:5">
-<a href="#Today" data-go="Today" style="height:52px;display:flex;align-items:center;gap:8px;padding:0 20px;border-radius:26px;background:#1E3B2F;color:#FFFFFF;font-size:14px;font-weight:500"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg>Today</a>
-<a href="#Health" data-go="Health" aria-label="Panels" data-hint="a" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#34443A"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M3 10h18M9 4v12M15 4v12M12 16v4M8 20h8"/></svg></a>
-<a href="#Month" data-go="Month" aria-label="Savings" data-hint="b" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#34443A"><svg class="i" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></a>
-<a href="#Today" data-go="Today" aria-label="Account" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#34443A"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></a>
+<a href="#Today" data-tab="1" data-go="Today" style="height:52px;display:flex;align-items:center;gap:8px;padding:0 20px;border-radius:26px;background:#1E3B2F;color:#FFFFFF;font-size:14px;font-weight:500"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg>Today</a>
+<a href="#Health" data-tab="1" data-go="Health" aria-label="Panels" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#34443A"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M3 10h18M9 4v12M15 4v12M12 16v4M8 20h8"/></svg></a>
+<a href="#Month" data-tab="1" data-go="Month" aria-label="Savings" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#34443A"><svg class="i" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></a>
+<a href="#Account" data-tab="1" data-go="Account" aria-label="Account" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#34443A"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></a>
 </nav>
 <div style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#16231C;opacity:.85;z-index:6"></div>
 </div></section>
@@ -165,11 +173,11 @@ body.bare .screen{border-radius:0}
 </div>
 </div>
 
-<div style="position:relative;z-index:2;padding:10px 20px 0;display:flex;flex-direction:column;gap:12px">
-<header style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
-<a href="#Today" data-go="Today" aria-label="Back" class="ic" style="width:44px;height:44px"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></a>
-<h1 style="margin:0;font-size:19px;font-weight:400">Panel health</h1>
-<button aria-label="More" class="ic" style="width:44px;height:44px;color:#16231C;cursor:pointer"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r=".8"/><circle cx="12" cy="12" r=".8"/><circle cx="19" cy="12" r=".8"/></svg></button>
+<div style="position:relative;z-index:2;padding:10px 20px 0;display:flex;flex-direction:column;gap:10px">
+<header style="display:flex;align-items:center;justify-content:space-between">
+<a href="#Today" data-go="Today" aria-label="Back" class="ic" id="hBack" style="width:44px;height:44px"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></a>
+<h1 id="hTitle" style="margin:0;font-size:19px;font-weight:400">Panel health</h1>
+<a href="#" data-go="menu" aria-label="More" class="ic" style="width:44px;height:44px;color:#16231C"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r=".8"/><circle cx="12" cy="12" r=".8"/><circle cx="19" cy="12" r=".8"/></svg></a>
 </header>
 
 <section class="g" style="border-radius:30px;padding:20px">
@@ -177,12 +185,11 @@ body.bare .screen{border-radius:0}
 <span style="font-size:12px;font-weight:400;padding:6px 10px;border-radius:20px;background:rgba(22,35,28,.05);color:#56655C">Today, 7 AM to now</span>
 <span style="font-size:12px;font-weight:400;padding:6px 10px;border-radius:20px;background:rgba(194,65,45,.08);color:#C2412D">Rs 208 lost today</span>
 </div>
-<div style="display:flex;align-items:baseline;gap:10px;margin-top:12px">
+<div style="display:flex;align-items:baseline;gap:10px;margin-top:8px">
 <span style="font-size:42px;line-height:1.1">-14%</span>
 <span style="font-size:13px;color:#56655C;font-weight:400">vs a clear day here</span>
 </div>
-<p style="margin:4px 0 0;font-size:13px;color:#66756C;font-weight:400">Left as is, about Rs 6,200 a month</p>
-<svg viewBox="0 0 310 110" width="310" height="110" style="display:block;margin-top:14px" role="img" aria-label="Output today vs a clear day">
+<svg viewBox="0 0 310 110" width="310" height="110" style="display:block;margin-top:10px" role="img" aria-label="Output today vs a clear day">
 <defs><linearGradient id="hf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2B800" stop-opacity=".32"/><stop offset="1" stop-color="#F2B800" stop-opacity="0"/></linearGradient></defs>
 <path d="M0 36H310M0 70H310M0 104H310" stroke="rgba(22,35,28,.08)" fill="none"/>
 <path d="M0 104L0 99.8L31 81.2L62 56L93 35.6L124 24.8L155 21.2L186 22.4L198.4 22.4L198.4 104Z" fill="url(#hf)"/>
@@ -190,39 +197,42 @@ body.bare .screen{border-radius:0}
 <polyline points="0,99.8 31,81.2 62,56 93,35.6 124,24.8 155,21.2 186,22.4 198.4,22.4" fill="none" stroke="#E0A800" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M198.4 22.4V104" stroke="rgba(224,168,0,.6)" stroke-dasharray="2 4"/>
 <circle cx="198.4" cy="22.4" r="5" fill="#F2B800"/>
-</svg>
+<text x="256" y="32" font-size="10" fill="#66756C" font-family="Inter, sans-serif">Clear day</text></svg>
 <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:11px;font-weight:400;color:#66756C">
 <span>7 AM</span><span>10 AM</span><span>1 PM</span><span>4 PM</span><span>5 PM</span>
-</div>
-<div style="display:flex;gap:16px;margin-top:12px;font-size:12px;font-weight:400;color:#56655C">
-<span style="display:flex;align-items:center;gap:6px"><span style="width:14px;height:2px;border-radius:1px;background:#F2B800"></span>Your panels</span>
-<span style="display:flex;align-items:center;gap:6px"><span style="width:14px;height:0;border-top:2px dashed rgba(22,35,28,.4)"></span>Clear day</span>
 </div>
 </section>
 
 <section class="g" style="border-radius:30px;padding:20px;display:flex;flex-direction:column;gap:8px">
-<h2 style="margin:0 0 6px;font-size:16px;font-weight:400">Why it's happening</h2>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><h2 style="margin:0;font-size:16px;font-weight:400">Why it's happening</h2><span style="font-size:12px;font-weight:400;color:#C2412D">About Rs 6,200 a month</span></div>
 <div class="row">
-<span class="ic" style="color:#9A6600"><svg class="i" viewBox="0 0 24 24"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg></span>
+<span class="ic" style="width:36px;height:36px;color:#9A6600"><svg class="i" viewBox="0 0 24 24"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg></span>
 <div style="flex:1"><div style="font-size:15px;font-weight:400">Dust on panels</div><div style="font-size:12px;color:#66756C;font-weight:400;margin-top:2px">Last cleaned 41 days ago</div></div>
 <span style="font-size:13px;font-weight:500;color:#9A6600">92% likely</span>
 </div>
 <div class="row">
-<span class="ic" style="color:#34443A"><svg class="i" viewBox="0 0 24 24"><path d="M12 2v2M4.9 4.9l1.4 1.4M20 12h2M19.1 4.9l-1.4 1.4M15.9 12.6a4 4 0 0 0-5.9-4.6"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6z"/></svg></span>
+<span class="ic" style="width:36px;height:36px;color:#34443A"><svg class="i" viewBox="0 0 24 24"><path d="M12 2v2M4.9 4.9l1.4 1.4M20 12h2M19.1 4.9l-1.4 1.4M15.9 12.6a4 4 0 0 0-5.9-4.6"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6z"/></svg></span>
 <div style="flex:1"><div style="font-size:15px;font-weight:400">Shade on 2 panels</div><div style="font-size:12px;color:#66756C;font-weight:400;margin-top:2px">String B, after 3:40 PM</div></div>
 <span style="font-size:13px;font-weight:500;color:#56655C">Rs 40 a day</span>
 </div>
 <div class="row">
-<span class="ic" style="color:#1E8A5A"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h3M12 15l2 2 3-4"/></svg></span>
+<span class="ic" style="width:36px;height:36px;color:#1E8A5A"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h3M12 15l2 2 3-4"/></svg></span>
 <div style="flex:1"><div style="font-size:15px;font-weight:400">Inverter</div><div style="font-size:12px;color:#66756C;font-weight:400;margin-top:2px">Working at 97.8%</div></div>
 <span style="font-size:13px;font-weight:500;color:#1E8A5A">Healthy</span>
 </div>
 </section>
 
-<a href="#Plan" data-go="Plan" data-hint="a" style="height:56px;border-radius:28px;background:#1E3B2F;color:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:500;margin-top:4px">See the fix<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+<a href="#Plan" data-go="Plan" style="margin-top:10px;height:52px;border-radius:26px;background:#1E3B2F;color:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:500">See the fix<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 </div>
+<div style="position:absolute;left:0;right:0;bottom:0;height:96px;background:linear-gradient(to bottom, rgba(243,246,241,0), #F3F6F1 75%);z-index:4"></div>
+<nav aria-label="Main" class="g" style="position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:40px;background:rgba(255,255,255,.72);z-index:5">
+<a href="#Today" data-tab="1" data-go="Today" aria-label="Today" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#34443A"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg></a>
+<a href="#Health" data-tab="1" data-go="Health" style="height:52px;display:flex;align-items:center;gap:8px;padding:0 20px;border-radius:26px;background:#1E3B2F;color:#FFFFFF;font-size:14px;font-weight:500"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M3 10h18M9 4v12M15 4v12M12 16v4M8 20h8"/></svg>Panels</a>
+<a href="#Month" data-tab="1" data-go="Month" aria-label="Savings" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#34443A"><svg class="i" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></a>
+<a href="#Account" data-tab="1" data-go="Account" aria-label="Account" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#34443A"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></a>
+</nav>
 <div style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#16231C;opacity:.85;z-index:6"></div>
-</div></section>
+<div class="menu-ovl" data-close="menu"></div><div class="menu" role="menu"><button class="mi" data-close="menu"><svg class="i" style="width:18px;height:18px" viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4M12 2v13"/></svg>Share health report</button><button class="mi" data-close="menu"><svg class="i" style="width:18px;height:18px" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Compare with last week</button><button class="mi" data-close="menu"><svg class="i" style="width:18px;height:18px" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Contact installer</button></div></div></section>
 <section class="scr" id="scr-Plan" data-name="Plan" aria-hidden="true"><div style="width:390px;height:844px;position:relative;overflow:hidden;background:#F3F6F1;font-family:Inter,sans-serif;color:#16231C;font-weight:300">
 <div style="position:absolute;right:-150px;top:-120px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle, rgba(250,214,90,.5), rgba(250,214,90,0) 68%)"></div>
 <div style="position:absolute;left:-170px;top:500px;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle, rgba(126,206,168,.45), rgba(126,206,168,0) 70%)"></div>
@@ -241,7 +251,7 @@ body.bare .screen{border-radius:0}
 <header style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
 <a href="#Health" data-go="Health" aria-label="Back" class="ic" style="width:44px;height:44px"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></a>
 <h1 style="margin:0;font-size:19px;font-weight:400">Your fix plan</h1>
-<button aria-label="Notifications" class="ic" style="width:44px;height:44px;color:#16231C;cursor:pointer"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button>
+<span style="width:44px;height:44px" aria-hidden="true"></span>
 </header>
 
 <section class="g" style="border-radius:30px;padding:20px">
@@ -277,7 +287,7 @@ body.bare .screen{border-radius:0}
 </div>
 </section>
 
-<a href="#Confirm" data-go="Confirm" data-hint="a" style="height:56px;border-radius:28px;background:#1E3B2F;color:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:500;margin-top:4px">Apply plan<svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></a>
+<a href="#Confirm" data-go="Confirm" style="height:56px;border-radius:28px;background:#1E3B2F;color:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:500;margin-top:4px">Apply plan<svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></a>
 <a href="#Today" data-go="Today" class="g" style="height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:400"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Remind me tomorrow</a>
 </div>
 <div style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#16231C;opacity:.85;z-index:6"></div>
@@ -310,7 +320,7 @@ body.bare .screen{border-radius:0}
 
 <div style="align-self:stretch;display:flex;gap:10px;margin-top:20px">
 <a href="#Plan" data-go="Plan" style="flex:1;height:56px;border-radius:28px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:400;background:rgba(22,35,28,.05);border:1px solid rgba(22,35,28,.08);box-sizing:border-box">Cancel</a>
-<a href="#Applied" data-go="Applied" data-hint="a" style="flex:1.4;height:56px;border-radius:28px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:500;background:#1E3B2F;color:#FFFFFF">Confirm and book</a>
+<a href="#Applied" data-go="Applied" style="flex:1.4;height:56px;border-radius:28px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:500;background:#1E3B2F;color:#FFFFFF">Confirm and book</a>
 </div>
 </div>
 </div></section>
@@ -375,8 +385,8 @@ body.bare .screen{border-radius:0}
 
 <div style="position:absolute;left:0;right:0;bottom:0;height:230px;background:linear-gradient(to bottom, rgba(243,246,241,0), #F3F6F1 45%);z-index:4"></div>
 <div style="position:absolute;left:20px;right:20px;bottom:30px;display:flex;flex-direction:column;gap:10px;z-index:5">
-<a href="#Today" data-go="Today" data-hint="a" style="height:56px;border-radius:28px;background:#1E3B2F;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:500">Back to Today</a>
-<a href="#Plan" data-go="Plan" class="g" style="height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:400"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>View plan</a>
+<a href="#Today" data-go="Today" style="height:56px;border-radius:28px;background:#1E3B2F;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:500">Back to Home</a>
+<a href="#Month" data-go="Month" class="g" style="height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:400"><svg class="i" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>Track savings</a>
 </div>
 <div style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#16231C;opacity:.85;z-index:6"></div>
 </div></section>
@@ -397,59 +407,149 @@ body.bare .screen{border-radius:0}
 <div style="position:relative;z-index:2;padding:10px 20px 0;display:flex;flex-direction:column;gap:12px">
 <header style="display:flex;align-items:center;justify-content:space-between">
 <div><h1 style="margin:0;font-size:26px;font-weight:300">Savings</h1><p style="margin:4px 0 0;font-size:13px;color:#56655C;font-weight:400">10 kW system · since Mar 2025</p></div>
-<button aria-label="Pick dates" class="ic" style="width:44px;height:44px;color:#16231C;cursor:pointer"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></button>
+<a href="#" data-go="cal" aria-label="Pick a month" class="ic" style="width:44px;height:44px;color:#16231C"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></a>
 </header>
 
 <div class="g" role="tablist" aria-label="Period" style="display:flex;padding:4px;border-radius:22px;margin-top:4px">
-<button class="t" role="tab">Week</button>
-<button class="t" role="tab" aria-selected="true" style="background:#FFFFFF;color:#16231C;font-weight:500;box-shadow:0 4px 12px rgba(30,59,47,.08)">December</button>
-<button class="t" role="tab">Year</button>
-<button class="t" role="tab">All time</button>
+<button class="t" role="tab" data-go="tab" data-p="today">Today</button>
+<button class="t" role="tab" data-go="tab" aria-selected="true" style="background:#FFFFFF;color:#16231C;font-weight:500;box-shadow:0 4px 12px rgba(30,59,47,.08)" data-p="dec">December</button>
+<button class="t" role="tab" data-go="tab" data-p="year">2026</button>
+<button class="t" role="tab" data-go="tab" data-p="all">All time</button>
 </div>
 
 <section class="g" style="border-radius:30px;padding:20px;background:linear-gradient(155deg,#FFF0B8 0%,#FFF8DE 38%,rgba(255,255,255,.65) 75%);">
 <span style="font-size:13px;color:#56655C;font-weight:400">Saved on your bills</span>
-<div style="font-size:44px;margin-top:6px;line-height:1.1">Rs 6,656</div>
-<p style="margin:4px 0 0;font-size:13px;color:#56655C;font-weight:400">1 to 7 Dec · 128 units from your panels</p>
-<div style="display:flex;justify-content:space-between;align-items:flex-end;height:116px;margin-top:16px" role="img" aria-label="Units made per day, 33 on 1 Dec down to 24.6 so far today">
-<div class="b"><div style="width:28px;height:94px;border-radius:10px;background:linear-gradient(180deg,#F7CF4A,#F2B800)"></div>1</div>
-<div class="b"><div style="width:28px;height:91px;border-radius:10px;background:linear-gradient(180deg,#F7CF4A,#F2B800)"></div>2</div>
-<div class="b"><div style="width:28px;height:89px;border-radius:10px;background:linear-gradient(180deg,#F7CF4A,#F2B800)"></div>3</div>
-<div class="b"><div style="width:28px;height:86px;border-radius:10px;background:linear-gradient(180deg,#F7CF4A,#F2B800)"></div>4</div>
-<div class="b"><div style="width:28px;height:86px;border-radius:10px;background:linear-gradient(180deg,#F7CF4A,#F2B800)"></div>5</div>
-<div class="b"><div style="width:28px;height:83px;border-radius:10px;background:linear-gradient(180deg,#F7CF4A,#F2B800)"></div>6</div>
-<div class="b" style="color:#9A6600"><div style="width:28px;height:70px;border-radius:10px;background:rgba(242,184,0,.18);border:1px dashed #C99500;box-sizing:border-box"></div>Today</div>
+<div id="mAmt" style="font-size:44px;margin-top:6px;line-height:1.1">Rs 10,899</div>
+<p style="margin:4px 0 0;font-size:13px;color:#56655C;font-weight:400" id="mSub">1 to 7 Dec · 209.6 units from your panels</p>
+<div style="display:flex;justify-content:space-between;align-items:flex-end;height:124px;margin-top:14px" id="mBars" role="img" aria-label="Units made per day, 33 on 1 Dec down to 24.6 so far today">
+<div class="b"><div style="width:28px;height:100px;border-radius:10px;background:linear-gradient(180deg,#F7CF4A,#F2B800)"></div>1</div>
+<div class="b"><div style="width:28px;height:97px;border-radius:10px;background:linear-gradient(180deg,#F7CF4A,#F2B800)"></div>2</div>
+<div class="b"><div style="width:28px;height:94px;border-radius:10px;background:linear-gradient(180deg,#F7CF4A,#F2B800)"></div>3</div>
+<div class="b"><div style="width:28px;height:91px;border-radius:10px;background:linear-gradient(180deg,#F7CF4A,#F2B800)"></div>4</div>
+<div class="b"><div style="width:28px;height:91px;border-radius:10px;background:linear-gradient(180deg,#F7CF4A,#F2B800)"></div>5</div>
+<div class="b"><div style="width:28px;height:88px;border-radius:10px;background:linear-gradient(180deg,#F7CF4A,#F2B800)"></div>6</div>
+<div class="b" style="color:#9A6600"><div style="width:28px;height:75px;border-radius:10px;background:rgba(242,184,0,.18);border:1px dashed #C99500;box-sizing:border-box"></div>Today</div>
 </div>
-<div style="display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px;border-radius:18px;background:rgba(255,255,255,.7);border:1px solid rgba(22,35,28,.08)">
+<div style="display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px;border-radius:18px;background:rgba(255,255,255,.7);border:1px solid rgba(22,35,28,.08)">
 <svg class="i" style="width:18px;height:18px;color:#9A6600" viewBox="0 0 24 24"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg>
-<span style="font-size:12px;line-height:1.45;color:#56655C;font-weight:400">Output is slipping about 2% a day. Cleaning is booked for Sat 12 Dec.</span>
+<span style="font-size:12px;line-height:1.45;color:#56655C;font-weight:400" id="mNote">Output is slipping about 2% a day, likely dust.</span>
 </div>
 </section>
 
 <div style="display:flex;gap:12px">
-<section class="g" style="flex:1;border-radius:24px;padding:18px"><div style="font-size:12px;color:#56655C;font-weight:400">Used at home</div><div style="font-size:24px;margin-top:6px">128 <span style="font-size:13px;color:#66756C;font-weight:400">units</span></div></section>
-<section class="g" style="flex:1;border-radius:24px;padding:18px"><div style="font-size:12px;color:#56655C;font-weight:400">Sent to grid</div><div style="font-size:24px;margin-top:6px">82 <span style="font-size:13px;color:#66756C;font-weight:400">units</span></div></section>
+<section class="g" style="flex:1;border-radius:24px;padding:18px"><div style="font-size:12px;color:#56655C;font-weight:400">Used at home</div><div id="mHome" style="font-size:24px;margin-top:6px">127.6 <span style="font-size:13px;color:#66756C;font-weight:400">units</span></div></section>
+<section class="g" style="flex:1;border-radius:24px;padding:18px"><div style="font-size:12px;color:#56655C;font-weight:400">Sent to grid</div><div id="mGrid" style="font-size:24px;margin-top:6px">82.0 <span style="font-size:13px;color:#66756C;font-weight:400">units</span></div></section>
 </div>
 
 <section class="g" style="border-radius:24px;padding:20px">
-<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px;font-weight:400">System payback</span><span style="font-size:15px;font-weight:500;color:#9A6600">49%</span></div>
-<div style="height:8px;border-radius:4px;background:rgba(22,35,28,.08);margin-top:12px"><div style="width:49%;height:8px;border-radius:4px;background:#F2B800"></div></div>
-<div style="display:flex;justify-content:space-between;margin-top:10px;font-size:12px;color:#66756C;font-weight:400"><span>Rs 4,62,000 of Rs 9,40,000</span><span>Done by Oct 2028</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px;font-weight:400">System payback</span><span style="font-size:15px;font-weight:500;color:#9A6600">92%</span></div>
+<div style="height:8px;border-radius:4px;background:rgba(22,35,28,.08);margin-top:12px"><div id="mPay" style="width:92%;height:8px;border-radius:4px;background:#F2B800"></div></div>
+<div style="display:flex;justify-content:space-between;margin-top:10px;font-size:12px;color:#66756C;font-weight:400"><span>Rs 8,66,584 of Rs 9,40,000</span><span>Done by Feb 2027</span></div>
 </section>
 </div>
 
 <div style="position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(to bottom, rgba(243,246,241,0), #F3F6F1 75%);z-index:4"></div>
 <nav aria-label="Main" class="g" style="position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:40px;background:rgba(255,255,255,.72);z-index:5">
-<a href="#Today" data-go="Today" aria-label="Today" data-hint="a" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#34443A"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg></a>
-<a href="#Health" data-go="Health" aria-label="Panels" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#34443A"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M3 10h18M9 4v12M15 4v12M12 16v4M8 20h8"/></svg></a>
-<a href="#Month" data-go="Month" style="height:52px;display:flex;align-items:center;gap:8px;padding:0 20px;border-radius:26px;background:#1E3B2F;color:#FFFFFF;font-size:14px;font-weight:500"><svg class="i" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>Savings</a>
-<a href="#Today" data-go="Today" aria-label="Account" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#34443A"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></a>
+<a href="#Today" data-tab="1" data-go="Today" aria-label="Today" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#34443A"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg></a>
+<a href="#Health" data-tab="1" data-go="Health" aria-label="Panels" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#34443A"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M3 10h18M9 4v12M15 4v12M12 16v4M8 20h8"/></svg></a>
+<a href="#Month" data-tab="1" data-go="Month" style="height:52px;display:flex;align-items:center;gap:8px;padding:0 20px;border-radius:26px;background:#1E3B2F;color:#FFFFFF;font-size:14px;font-weight:500"><svg class="i" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>Savings</a>
+<a href="#Account" data-tab="1" data-go="Account" aria-label="Account" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#34443A"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></a>
 </nav>
+<div style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#16231C;opacity:.85;z-index:6"></div>
+<div class="cal-ovl" data-close="cal"></div><div class="cal"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0;font-size:20px;font-weight:300">Monthly savings</h2><a href="#" data-go="calx" aria-label="Close" class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></a></div><div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid rgba(22,35,28,.07)"><div><div style="font-size:15px;font-weight:400">December 2026</div><div style="font-size:12px;color:#66756C;margin-top:2px">209.6 units so far</div></div><span style="font-size:15px;font-weight:500">Rs 10,899</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid rgba(22,35,28,.07)"><div><div style="font-size:15px;font-weight:400">November 2026</div><div style="font-size:12px;color:#66756C;margin-top:2px">842 units</div></div><span style="font-size:15px;font-weight:500">Rs 43,784</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid rgba(22,35,28,.07)"><div><div style="font-size:15px;font-weight:400">October 2026</div><div style="font-size:12px;color:#66756C;margin-top:2px">930 units</div></div><span style="font-size:15px;font-weight:500">Rs 48,360</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;"><div><div style="font-size:15px;font-weight:400">September 2026</div><div style="font-size:12px;color:#66756C;margin-top:2px">1,010 units</div></div><span style="font-size:15px;font-weight:500">Rs 52,520</span></div></div></div></section>
+<section class="scr" id="scr-Account" data-name="Account" aria-hidden="true"><div style="width:390px;height:844px;position:relative;overflow:hidden;background:#F3F6F1;font-family:Inter,sans-serif;color:#16231C;font-weight:300">
+<div style="position:absolute;right:-150px;top:-120px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle, rgba(250,214,90,.5), rgba(250,214,90,0) 68%)"></div>
+<div style="position:absolute;left:-170px;top:480px;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle, rgba(126,206,168,.45), rgba(126,206,168,0) 70%)"></div>
+
+<div style="height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 34px;position:relative;z-index:2">
+<span style="font-size:16px;font-weight:600">1:28</span>
+<div style="position:absolute;left:50%;top:11px;transform:translateX(-50%);width:122px;height:34px;border-radius:20px;background:#000"></div>
+<div style="display:flex;gap:6px;align-items:center">
+<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1" fill="#16231C"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#16231C"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#16231C"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#16231C"/></svg>
+<svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM2.8 6.3a7.4 7.4 0 0 1 10.4 0l-1.4 1.4a5.4 5.4 0 0 0-7.6 0zM0 3.5a11.3 11.3 0 0 1 16 0l-1.4 1.4a9.3 9.3 0 0 0-13.2 0z" fill="#16231C"/></svg>
+<svg width="27" height="13" viewBox="0 0 27 13" aria-hidden="true"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="#16231C" stroke-opacity=".4"/><rect x="2" y="2" width="17" height="9" rx="2" fill="#16231C"/><rect x="25" y="4.5" width="1.5" height="4" rx=".75" fill="#16231C" fill-opacity=".4"/></svg>
+</div>
+</div>
+
+<div style="position:relative;z-index:2;padding:10px 20px 0;display:flex;flex-direction:column;gap:12px">
+<header style="display:flex;align-items:center;justify-content:space-between">
+<div><h1 style="margin:0;font-size:26px;font-weight:300">Account</h1><p style="margin:4px 0 0;font-size:13px;color:#56655C;font-weight:400">Your home and solar system</p></div>
+<button aria-label="Edit profile" class="ic" style="width:44px;height:44px;color:#16231C;cursor:pointer"><svg class="i" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+</header>
+
+<section class="g" style="border-radius:30px;padding:20px;display:flex;align-items:center;gap:14px;background:linear-gradient(155deg,#FFF0B8 0%,#FFF8DE 38%,rgba(255,255,255,.65) 75%)">
+<div aria-hidden="true" style="width:56px;height:56px;border-radius:50%;background:#E8DCC8;color:#16231C;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:500;flex:none">HA</div>
+<div style="flex:1"><div style="font-size:19px;font-weight:400">Hamza Ali</div><div style="font-size:13px;color:#56655C;font-weight:400;margin-top:3px">DHA Phase 6, Lahore</div></div>
+<span style="font-size:12px;font-weight:400;padding:6px 10px;border-radius:20px;background:rgba(30,138,90,.1);color:#1E8A5A">Net metered</span>
+</section>
+
+<section class="g" style="border-radius:30px;padding:20px">
+<h2 style="margin:0 0 4px;font-size:16px;font-weight:400">Your system</h2>
+<div class="li" style="border-bottom:1px solid rgba(22,35,28,.07)"><span class="ic" style="width:34px;height:34px;color:#9A6600"><svg class="i" style="width:17px;height:17px" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M3 10h18M9 4v12M15 4v12M12 16v4M8 20h8"/></svg></span><span style="flex:1;font-size:14px;color:#56655C;font-weight:400">Panels</span><span style="font-size:14px;font-weight:500">18 × 560 W</span></div>
+<div class="li" style="border-bottom:1px solid rgba(22,35,28,.07)"><span class="ic" style="width:34px;height:34px;color:#34443A"><svg class="i" style="width:17px;height:17px" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h3M12 15l2 2 3-4"/></svg></span><span style="flex:1;font-size:14px;color:#56655C;font-weight:400">Inverter</span><span style="font-size:14px;font-weight:500">10 kW hybrid</span></div>
+<div class="li" style="border-bottom:1px solid rgba(22,35,28,.07)"><span class="ic" style="width:34px;height:34px;color:#34443A"><svg class="i" style="width:17px;height:17px" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span style="flex:1;font-size:14px;color:#56655C;font-weight:400">Installed</span><span style="font-size:14px;font-weight:500">Mar 2025</span></div>
+<div class="li"><span class="ic" style="width:34px;height:34px;color:#34443A"><svg class="i" style="width:17px;height:17px" viewBox="0 0 24 24"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg></span><span style="flex:1;font-size:14px;color:#56655C;font-weight:400">Last cleaned</span><span style="font-size:14px;font-weight:500">27 Oct</span></div>
+</section>
+
+<section class="g" style="border-radius:30px;padding:20px">
+<h2 style="margin:0 0 4px;font-size:16px;font-weight:400">Bill and tariff</h2>
+<div class="li" style="border-bottom:1px solid rgba(22,35,28,.07)"><span class="ic" style="width:34px;height:34px;color:#34443A"><svg class="i" style="width:17px;height:17px" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></span><span style="flex:1;font-size:14px;color:#56655C;font-weight:400">Savings worked out at</span><span style="font-size:14px;font-weight:500">Rs 52 per unit</span></div>
+<div class="li"><span class="ic" style="width:34px;height:34px;color:#34443A"><svg class="i" style="width:17px;height:17px" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span style="flex:1;font-size:14px;color:#56655C;font-weight:400">Daily summary</span><span style="font-size:14px;font-weight:500">7 PM</span></div>
+</section>
+</div>
+
+<div style="position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(to bottom, rgba(243,246,241,0), #F3F6F1 75%);z-index:4"></div>
+<nav aria-label="Main" class="g" style="position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:40px;background:rgba(255,255,255,.72);z-index:5">
+<a href="#Today" data-tab="1" data-go="Today" aria-label="Today" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#34443A"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg></a>
+<a href="#Health" data-tab="1" data-go="Health" aria-label="Panels" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#34443A"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M3 10h18M9 4v12M15 4v12M12 16v4M8 20h8"/></svg></a>
+<a href="#Month" data-tab="1" data-go="Month" aria-label="Savings" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#34443A"><svg class="i" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></a>
+<a href="#Account" data-tab="1" data-go="Account" style="height:52px;display:flex;align-items:center;gap:8px;padding:0 20px;border-radius:26px;background:#1E3B2F;color:#FFFFFF;font-size:14px;font-weight:500"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Account</a>
+</nav>
+<div style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#16231C;opacity:.85;z-index:6"></div>
+</div></section>
+<section class="scr" id="scr-Notifications" data-name="Notifications" aria-hidden="true"><div style="width:390px;height:844px;position:relative;overflow:hidden;background:transparent;font-family:Inter,sans-serif;color:#16231C;font-weight:300">
+
+<div class="nveil" style="position:absolute;inset:0;background:rgba(243,246,241,.5);backdrop-filter:blur(12px) saturate(1.2);-webkit-backdrop-filter:blur(12px) saturate(1.2)"></div>
+
+<div style="height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 34px;position:relative;z-index:2">
+<span style="font-size:16px;font-weight:600">1:25</span>
+<div style="position:absolute;left:50%;top:11px;transform:translateX(-50%);width:122px;height:34px;border-radius:20px;background:#000"></div>
+<div style="display:flex;gap:6px;align-items:center">
+<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1" fill="#16231C"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#16231C"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#16231C"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#16231C"/></svg>
+<svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM2.8 6.3a7.4 7.4 0 0 1 10.4 0l-1.4 1.4a5.4 5.4 0 0 0-7.6 0zM0 3.5a11.3 11.3 0 0 1 16 0l-1.4 1.4a9.3 9.3 0 0 0-13.2 0z" fill="#16231C"/></svg>
+<svg width="27" height="13" viewBox="0 0 27 13" aria-hidden="true"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="#16231C" stroke-opacity=".4"/><rect x="2" y="2" width="17" height="9" rx="2" fill="#16231C"/><rect x="25" y="4.5" width="1.5" height="4" rx=".75" fill="#16231C" fill-opacity=".4"/></svg>
+</div>
+</div>
+
+<div style="position:relative;z-index:2;padding:10px 20px 0;display:flex;flex-direction:column;gap:12px">
+<header style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+<a href="#Today" data-go="Today" aria-label="Back" class="ic" style="width:44px;height:44px"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></a>
+<h1 style="margin:0;font-size:19px;font-weight:400">Notifications</h1>
+<span style="width:44px"></span>
+</header>
+<p style="margin:6px 4px 0;font-size:13px;color:#66756C;font-weight:500">Today</p>
+<a href="#Health" data-go="Health" class="g" style="display:flex;gap:12px;align-items:flex-start;border-radius:24px;padding:16px;background:rgba(255,255,255,.82)">
+<span class="ic" style="color:#C2412D;background:#FBEAE6;border-color:rgba(194,65,45,.16)"><svg class="i" viewBox="0 0 24 24"><path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/></svg></span>
+<div style="flex:1"><div style="display:flex;justify-content:space-between;gap:8px"><span style="font-size:15px;font-weight:400">Output is 14% lower</span><span style="font-size:12px;color:#66756C;font-weight:400;white-space:nowrap">1:12 PM</span></div>
+<p style="margin:4px 0 0;font-size:13px;line-height:1.45;color:#56655C;font-weight:400">A clear day should give 28.6 units by now. Tap to see why.</p></div><span style="width:8px;height:8px;border-radius:50%;background:#F2B800;flex:none;margin-top:6px"></span>
+</a>
+<p style="margin:10px 4px 0;font-size:13px;color:#66756C;font-weight:500">Yesterday</p>
+<a href="#Month" data-go="Month" class="g" style="display:flex;gap:12px;align-items:flex-start;border-radius:24px;padding:16px;background:rgba(255,255,255,.82)">
+<span class="ic" style="color:#9A6600"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg></span>
+<div style="flex:1"><div style="display:flex;justify-content:space-between;gap:8px"><span style="font-size:15px;font-weight:400">Daily summary</span><span style="font-size:12px;color:#66756C;font-weight:400;white-space:nowrap">7:00 PM</span></div>
+<p style="margin:4px 0 0;font-size:13px;line-height:1.45;color:#56655C;font-weight:400">You made 29 units and saved Rs 1,508 on your bill.</p></div><span style="width:8px;flex:none"></span>
+</a>
+<a href="#Health" data-go="Health" class="g" style="display:flex;gap:12px;align-items:flex-start;border-radius:24px;padding:16px;background:rgba(255,255,255,.82)">
+<span class="ic" style="color:#34443A"><svg class="i" viewBox="0 0 24 24"><path d="M12 2v2M4.9 4.9l1.4 1.4M20 12h2M19.1 4.9l-1.4 1.4M15.9 12.6a4 4 0 0 0-5.9-4.6"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6z"/></svg></span>
+<div style="flex:1"><div style="display:flex;justify-content:space-between;gap:8px"><span style="font-size:15px;font-weight:400">Shade on String B</span><span style="font-size:12px;color:#66756C;font-weight:400;white-space:nowrap">3:45 PM</span></div>
+<p style="margin:4px 0 0;font-size:13px;line-height:1.45;color:#56655C;font-weight:400">2 panels were shaded after 3:40 PM.</p></div><span style="width:8px;flex:none"></span>
+</a>
+</div>
 <div style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#16231C;opacity:.85;z-index:6"></div>
 </div></section>
 </div></div>
 </div>
-<div class="tip" id="tip"><i></i>Tap the glowing button to explore</div>
+<div class="tip" id="tip"><i></i>Tap any glowing button to explore</div>
 </main>
 <script>
 (function(){
@@ -477,11 +577,12 @@ function hints(name){
   clearHints();
   hintTimer=setTimeout(function(){
     var scr=$('#scr-'+name);
-    var grp=(name==='Today'&&visited.Applied)?'b':'a';
-    $$('[data-hint="'+grp+'"]',scr).forEach(function(e){
+    $$('[data-go]',scr).forEach(function(e){
+      if(e.style.display==='none'||e.getAttribute('data-go')===name||e.classList.contains('ovl')||e.getAttribute('aria-selected')==='true')return;
+      if(e.closest('.cal')&&!scr.classList.contains('copen'))return;
       e.classList.add('pulse'); if(e.offsetWidth>200)e.classList.add('wide');
     });
-  },reduce?0:2000);
+  },reduce?0:1600);
 }
 function enter(scr,skip){
   if(reduce)return;
@@ -490,6 +591,34 @@ function enter(scr,skip){
     var nav=e.tagName==='NAV';
     e.animate(nav?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:650,delay:120+i*70,easing:EASE,fill:'backwards'});
   });
+}
+
+var DATA={
+ today:{a:'Rs 1,279',s:'Today so far · 24.6 units from your panels',v:[0.6,1.9,3.4,4.6,5.3,5.8,3.0],l:['7','8','9','10','11','12','1 PM'],n:'14% below a clear day, likely dust.',h:'10.2',g:'14.4',last:true},
+ dec:{a:'Rs 10,899',s:'1 to 7 Dec · 209.6 units from your panels',v:[33,32,31,30,30,29,24.6],l:['1','2','3','4','5','6','Today'],n:'Output is slipping about 2% a day, likely dust.',h:'127.6',g:'82.0',last:true},
+ year:{a:'Rs 5,58,584',s:'Jan to Dec so far · 10,742 units',v:[640,760,980,1120,1180,1090,1000,980,1010,930,842,210],l:['J','F','M','A','M','J','J','A','S','O','N','D'],n:'Best month so far: May, with 1,180 units.',h:'6,550',g:'4,192',last:true},
+ all:{a:'Rs 8,66,584',s:'Since Mar 2025 · 18,442 units',v:[520,3150,2690,1340,2380,3390,2990,1982],l:['Q1','Q2','Q3','Q4','Q1','Q2','Q3','Q4'],n:'Light bars are 2025, gold bars are 2026.',h:'11,240',g:'7,202',last:true,split:4}
+};
+function period(p,btn){
+  var d=DATA[p], scr=$('#scr-Month');
+  $$('.t',scr).forEach(function(b){var on=b===btn; b.setAttribute('aria-selected',on?'true':'false');
+    b.style.background=on?'#FFFFFF':'transparent'; b.style.color=on?'#16231C':''; b.style.fontWeight=on?'500':''; b.style.boxShadow=on?'0 4px 12px rgba(30,59,47,.08)':'none';});
+  var max=Math.max.apply(null,d.v), w=d.v.length>8?18:(d.v.length>7?26:28), html='';
+  d.v.forEach(function(v,i){
+    var last=d.last&&i===d.v.length-1, h=Math.max(6,Math.round(v/max*100));
+    var bg=last?'background:rgba(242,184,0,.18);border:1px dashed #C99500;box-sizing:border-box':(d.split&&i<d.split?'background:#F7E4A0':'background:linear-gradient(180deg,#F7CF4A,#F2B800)');
+    html+='<div class="b" style="width:'+w+'px'+(last?';color:#9A6600':'')+'"><div style="width:'+w+'px;height:'+h+'px;border-radius:'+(w>20?10:7)+'px;'+bg+'"></div>'+d.l[i]+'</div>';
+  });
+  var bars=$('#mBars',scr); bars.innerHTML=html;
+  $('#mAmt',scr).textContent=d.a; $('#mSub',scr).textContent=d.s; $('#mNote',scr).textContent=d.n;
+  $('#mHome',scr).firstChild.nodeValue=d.h+' '; $('#mGrid',scr).firstChild.nodeValue=d.g+' ';
+  if(!reduce){ $$('.b > div',bars).forEach(function(b,i){b.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:550,delay:i*35,easing:EASE,fill:'backwards'});b.style.transformOrigin='bottom'});
+    [$('#mAmt',scr),$('#mSub',scr)].forEach(function(e){e.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:450,easing:EASE})}); }
+  hints('Month');
+}
+function popup(scr,cls,box,open){
+  scr.classList.toggle(cls,open);
+  if(open&&!reduce){ var b=$(box,scr); b.animate(cls==='open'?[{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'none'}]:[{transform:'translateY(105%)'},{transform:'none'}],{duration:cls==='open'?300:550,easing:EASE}); }
 }
 function show(name,first){
   if(!document.getElementById('scr-'+name))name='Today';
@@ -505,17 +634,35 @@ function show(name,first){
     var a=sheet.animate([{transform:'none'},{transform:'translateY(105%)'}],{duration:420,easing:EASE,fill:'forwards'});
     a.onfinish=function(){conf.classList.remove('on');a.cancel();ovl.getAnimations().forEach(function(x){x.cancel()})};
     plan.classList.remove('under');
+  } else if(name==='Notifications'){
+    var nt=$('#scr-Notifications'), td=$('#scr-Today');
+    $$('.scr').forEach(function(s){ if(s!==nt&&s!==td){s.classList.remove('on','under')} });
+    td.classList.add('on','under'); nt.classList.add('on');
+    if(!reduce){ $('.nveil',nt).animate([{opacity:0},{opacity:1}],{duration:450,easing:EASE}); }
+    enter(nt);
   } else {
     $$('.scr').forEach(function(s){s.classList.toggle('on',s.id==='scr-'+name);s.classList.remove('under')});
-    enter($('#scr-'+name));
+    if(!(prev==='Notifications'&&name==='Today')) enter($('#scr-'+name));
   }
   $$('.scr').forEach(function(s){s.setAttribute('aria-hidden',s.classList.contains('on')?'false':'true')});
   if(!first)history.replaceState(null,'','#'+name);
   hints(name);
 }
 document.addEventListener('click',function(ev){
+  var c=ev.target.closest('[data-close]');
+  if(c){ var k=c.getAttribute('data-close'); $$('.scr').forEach(function(s){s.classList.remove(k==='menu'?'open':'copen')}); hints(cur); return; }
   var a=ev.target.closest('[data-go]'); if(!a)return;
-  ev.preventDefault(); clearHints(); show(a.getAttribute('data-go'));
+  ev.preventDefault(); var g=a.getAttribute('data-go'), scr=a.closest('.scr');
+  if(g==='menu'){clearHints();popup(scr,'open','.menu',!scr.classList.contains('open'));return;}
+  if(g==='cal'){clearHints();popup(scr,'copen','.cal',true);hints(cur);return;}
+  if(g==='calx'){scr.classList.remove('copen');hints(cur);return;}
+  if(g==='tab'){clearHints();period(a.getAttribute('data-p'),a);return;}
+  $$('.scr').forEach(function(s){s.classList.remove('open','copen')});
+  if(g==='Health'&&cur!=='Plan'){ var hb=$('#hBack'); var fromTab=a.hasAttribute('data-tab');
+    var ht=$('#hTitle'); hb.style.display=fromTab?'none':'';
+    ht.style.fontSize=fromTab?'26px':'19px'; ht.style.fontWeight=fromTab?'300':'400'; ht.style.flex=fromTab?'1':''; ht.style.textAlign=fromTab?'left':'';
+    if(!fromTab){ hb.setAttribute('data-go',cur==='Notifications'?'Notifications':'Today'); } }
+  clearHints(); show(g);
 });
 $('#brand').addEventListener('click',function(){history.replaceState(null,'',location.pathname);location.reload()});
 
