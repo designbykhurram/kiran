@@ -1,0 +1,5 @@
+Upload BOTH files together to your Vercel project (replace the old ones):
+- index.html
+- og-image.jpg
+
+After upload, open https://www.linkedin.com/post-inspector/ and paste https://kiran-prototype.vercel.app/ so LinkedIn picks up the new preview image.
