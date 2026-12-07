@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kiran Solar App Redesign | Interactive Prototype by Khurram Shehzad</title>
+<meta name="description" content="Interactive prototype of Kiran, a solar app redesign that turns raw inverter data into rupees saved, explains output drops and offers one clear fix with cost and payback. UX case study by Khurram Shehzad.">
+<meta property="og:title" content="Kiran Solar App Redesign | Interactive Prototype">
+<meta property="og:description" content="See savings in rupees, find why output dropped, fix it with one plan and track payback.">
+<meta property="og:type" content="website">
+<meta name="author" content="Khurram Shehzad">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap">
+<style>
+*{-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:Inter,sans-serif;color:#16231C;background:#EEF2EC;overflow:hidden;position:relative}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+.bg1,.bg2{position:fixed;border-radius:50%;pointer-events:none}
+.bg1{right:-20vw;top:-30vw;width:70vw;height:70vw;background:radial-gradient(circle,rgba(250,214,90,.5),rgba(250,214,90,0) 65%)}
+.bg2{left:-25vw;bottom:-35vw;width:75vw;height:75vw;background:radial-gradient(circle,rgba(126,206,168,.42),rgba(126,206,168,0) 65%)}
+.bar{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:20px 28px;z-index:10}
+.brand{display:flex;align-items:center;gap:12px;cursor:pointer;background:none;border:0;padding:0;color:#16231C}
+.brand-mark{width:40px;height:40px;border-radius:50%;background:#1E3B2F;color:#F7CF4A;display:flex;align-items:center;justify-content:center}
+.brand b{display:block;font-size:17px;font-weight:500;text-align:left}
+.brand small{display:block;font-size:13px;color:#56655C;text-align:left}
+.credit{font-size:14px;color:#56655C}
+.credit a{color:#1E6B47;font-weight:500}
+.stage-wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.stage{width:420px;height:874px;transform-origin:center top;flex:none}
+.phone{width:420px;height:874px;padding:14px;box-sizing:border-box;border-radius:64px;background:#F7F8FA;border:1px solid #DDE0E6;box-shadow:0 50px 90px rgba(22,35,28,.18),0 8px 24px rgba(22,35,28,.07);opacity:0;transform:translateY(30px)}
+.phone.in{opacity:1;transform:none;transition:opacity .9s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1)}
+.screen{width:390px;height:844px;border-radius:50px;overflow:hidden;position:relative;background:#F3F6F1;isolation:isolate}
+.scr{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .45s cubic-bezier(.22,1,.36,1),visibility 0s linear .45s}
+.scr.on{opacity:1;visibility:visible;transition:opacity .45s cubic-bezier(.22,1,.36,1),visibility 0s}
+.scr.under{pointer-events:none}
+#scr-Confirm{z-index:5}
+.tip{display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:24px;background:rgba(255,255,255,.75);border:1px solid #FFFFFF;font-size:14px;color:#34443A;opacity:0;transition:opacity .6s ease .8s;flex:none}
+.tip.in{opacity:1}
+.tip i{width:9px;height:9px;border-radius:50%;background:#F2B800;box-shadow:0 0 0 0 rgba(242,184,0,.6);animation:dot 1.8s ease-in-out infinite}
+@keyframes dot{0%{box-shadow:0 0 0 0 rgba(242,184,0,.6)}70%,100%{box-shadow:0 0 0 8px rgba(242,184,0,0)}}
+[data-hint]{transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.pulse{animation:pulse 1.8s cubic-bezier(.45,0,.55,1) infinite;background-color:rgba(242,184,0,.16)}
+.pulse.wide{animation-name:pulseWide}
+@keyframes pulse{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(242,184,0,.55)}50%{transform:scale(1.08);box-shadow:0 0 0 10px rgba(242,184,0,0)}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(242,184,0,0)}}
+@keyframes pulseWide{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(242,184,0,.55)}50%{transform:scale(1.03);box-shadow:0 0 0 10px rgba(242,184,0,0)}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(242,184,0,0)}}
+.float{animation:float 4s ease-in-out infinite}
+.float:nth-of-type(2n){animation-delay:-1.3s}
+@keyframes float{0%,100%{translate:0 0}50%{translate:0 -6px}}
+[data-go]{cursor:pointer}
+body.bare .bar,body.bare .tip{display:none}
+body.bare .phone{padding:0;border:0;border-radius:0;box-shadow:none;background:transparent;width:390px;height:844px}
+body.bare .stage{width:390px;height:844px}
+body.bare .screen{border-radius:0}
+@media (prefers-reduced-motion:reduce){.pulse,.float,.tip i{animation:none}.phone,.scr{transition:none}}
+.g{background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.95);box-shadow:0 12px 32px rgba(30,59,47,.07);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-sizing:border-box}
+.ic{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#FFFFFF;border:1px solid rgba(22,35,28,.06);box-shadow:0 4px 12px rgba(30,59,47,.06);box-sizing:border-box;flex:none}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.row{display:flex;align-items:center;gap:12px;padding:14px;border-radius:20px;background:rgba(255,255,255,.7);border:1px solid #FFFFFF}
+.n{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;background:#FFFFFF;border:1px solid rgba(22,35,28,.06);box-sizing:border-box;flex:none}
+.r{display:flex;align-items:center;gap:12px;padding:10px 0}
+.b{display:flex;flex-direction:column;align-items:center;gap:8px;width:28px;font-size:11px;font-weight:400;color:#66756C}
+.t{flex:1;height:36px;border:0;border-radius:18px;background:transparent;color:#56655C;font:400 13px Inter,sans-serif;cursor:pointer}
+.row2{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:rgba(255,255,255,.7);border:1px solid #FFFFFF}
+.ic.pulse{background:#FFF4CC}
+</style>
+</head>
+<body>
+<div class="bg1"></div><div class="bg2"></div>
+<header class="bar">
+<button class="brand" id="brand" aria-label="Kiran home, restart prototype">
+<span class="brand-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg></span>
+<span><b>Kiran</b><small>Solar app redesign</small></span>
+</button>
+<p class="credit">Designed by <a href="https://khurram-shehzad.framer.website/" target="_blank" rel="noopener">Khurram Shehzad</a></p>
+</header>
+<main class="stage-wrap">
+<div class="stage" id="stage">
+<div class="phone" id="phone"><div class="screen">
+<section class="scr" id="scr-Today" data-name="Today" aria-hidden="true"><div style="width:390px;height:844px;position:relative;overflow:hidden;background:#F3F6F1;font-family:Inter,sans-serif;color:#16231C;font-weight:300">
+<div style="position:absolute;right:-140px;top:-110px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle, rgba(250,214,90,.55), rgba(250,214,90,0) 68%)"></div>
+<div style="position:absolute;left:-160px;top:420px;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle, rgba(126,206,168,.45), rgba(126,206,168,0) 70%)"></div>
+
+<div style="height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 34px;position:relative;z-index:2">
+<span style="font-size:16px;font-weight:600">1:24</span>
+<div style="position:absolute;left:50%;top:11px;transform:translateX(-50%);width:122px;height:34px;border-radius:20px;background:#000"></div>
+<div style="display:flex;gap:6px;align-items:center">
+<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1" fill="#16231C"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#16231C"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#16231C"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#16231C"/></svg>
+<svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM2.8 6.3a7.4 7.4 0 0 1 10.4 0l-1.4 1.4a5.4 5.4 0 0 0-7.6 0zM0 3.5a11.3 11.3 0 0 1 16 0l-1.4 1.4a9.3 9.3 0 0 0-13.2 0z" fill="#16231C"/></svg>
+<svg width="27" height="13" viewBox="0 0 27 13" aria-hidden="true"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="#16231C" stroke-opacity=".4"/><rect x="2" y="2" width="17" height="9" rx="2" fill="#16231C"/><rect x="25" y="4.5" width="1.5" height="4" rx=".75" fill="#16231C" fill-opacity=".4"/></svg>
+</div>
+</div>
+
+<div style="position:relative;z-index:2;padding:10px 20px 0;display:flex;flex-direction:column;gap:12px">
+<header style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+<div>
+<h1 style="margin:0;font-size:26px;font-weight:300">Hello, Hamza</h1>
+<p style="margin:4px 0 0;font-size:13px;color:#56655C;font-weight:400">Mon, 7 Dec · DHA Phase 6, Lahore</p>
+</div>
+<div style="display:flex;gap:8px">
+<button aria-label="Notifications" class="ic" style="width:44px;height:44px;color:#16231C;position:relative;cursor:pointer"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span style="position:absolute;top:10px;right:11px;width:8px;height:8px;border-radius:50%;background:#F2B800"></span></button>
+<div aria-label="Hamza Ali" style="width:44px;height:44px;border-radius:50%;background:#E8DCC8;color:#16231C;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500">HA</div>
+</div>
+</header>
+
+<section class="g" style="border-radius:30px;padding:20px;background:linear-gradient(155deg,#FFF0B8 0%,#FFF8DE 38%,rgba(255,255,255,.65) 75%);">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<span style="font-size:13px;color:#56655C;font-weight:400">Saved on your bill today</span>
+<span style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:400;padding:6px 10px;border-radius:20px;background:rgba(30,138,90,.1);color:#1E8A5A"><span style="width:6px;height:6px;border-radius:50%;background:#1E8A5A"></span>Live</span>
+</div>
+<div style="font-size:46px;margin-top:6px;line-height:1.1">Rs 1,279</div>
+<p style="margin:4px 0 0;font-size:14px;color:#56655C;font-weight:400">24.6 units from your panels so far</p>
+<svg viewBox="0 0 310 104" width="310" height="104" style="display:block;margin-top:14px" aria-hidden="true">
+<path d="M0 100H310" stroke="rgba(22,35,28,.12)" fill="none"/>
+<path d="M15 100A140 88 0 0 1 295 100" stroke="rgba(22,35,28,.25)" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round" fill="none"/>
+<path d="M15 100A140 88 0 0 1 213.1 19.9" stroke="#E0A800" stroke-width="2" stroke-linecap="round" fill="none"/>
+<circle cx="213.1" cy="19.9" r="15" fill="rgba(242,184,0,.25)"/>
+<circle cx="213.1" cy="19.9" r="7" fill="#F2B800"/>
+</svg>
+<div style="display:flex;justify-content:space-between;margin-top:8px;font-size:12px;font-weight:400;color:#66756C">
+<span>Sunrise 6:42 AM</span><span style="color:#9A6600">3h 50m of sun left</span><span>Sunset 5:14 PM</span>
+</div>
+</section>
+
+<section class="g" style="border-radius:24px;padding:20px;display:flex;align-items:center;justify-content:space-between" aria-label="Power right now">
+<div style="display:flex;align-items:center;gap:8px"><span class="ic" style="width:34px;height:34px;color:#9A6600"><svg class="i" style="width:17px;height:17px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg></span><div><div style="font-size:15px;font-weight:400">6.8 kW</div><div style="font-size:11px;color:#66756C;font-weight:400">Panels</div></div></div>
+<svg class="i" style="width:14px;height:14px;color:#66756C" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+<div style="display:flex;align-items:center;gap:8px"><span class="ic" style="width:34px;height:34px;color:#34443A"><svg class="i" style="width:17px;height:17px" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span><div><div style="font-size:15px;font-weight:400">2.3 kW</div><div style="font-size:11px;color:#66756C;font-weight:400">Home</div></div></div>
+<svg class="i" style="width:14px;height:14px;color:#66756C" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+<div style="display:flex;align-items:center;gap:8px"><span class="ic" style="width:34px;height:34px;color:#34443A"><svg class="i" style="width:17px;height:17px" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span><div><div style="font-size:15px;font-weight:400">4.5 kW</div><div style="font-size:11px;color:#66756C;font-weight:400">To grid</div></div></div>
+</section>
+
+<section class="g" style="border-radius:24px;padding:20px">
+<div style="display:flex;align-items:center;gap:12px">
+<span class="ic" style="color:#C2412D;background:rgba(194,65,45,.08);border-color:rgba(194,65,45,.16)"><svg class="i" viewBox="0 0 24 24"><path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/></svg></span>
+<div style="flex:1"><h2 style="margin:0;font-size:17px;font-weight:400">Output is 14% lower</h2><p style="margin:3px 0 0;font-size:12px;color:#66756C;font-weight:400">Found 12 min ago</p></div>
+<a href="#Health" data-go="Health" aria-label="See why" class="ic" data-hint="a" style="color:#9A6600"><svg class="i" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+</div>
+<p style="margin:12px 0 0;font-size:14px;line-height:1.5;color:#56655C;font-weight:400">A clear day like today should give 28.6 units by now. You have 24.6. Dust is the likely reason.</p>
+</section>
+</div>
+
+<div style="position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(to bottom, rgba(243,246,241,0), #F3F6F1 75%);z-index:4"></div>
+<nav aria-label="Main" class="g" style="position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:40px;background:rgba(255,255,255,.72);z-index:5">
+<a href="#Today" data-go="Today" style="height:52px;display:flex;align-items:center;gap:8px;padding:0 20px;border-radius:26px;background:#1E3B2F;color:#FFFFFF;font-size:14px;font-weight:500"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg>Today</a>
+<a href="#Health" data-go="Health" aria-label="Panels" data-hint="a" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#34443A"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M3 10h18M9 4v12M15 4v12M12 16v4M8 20h8"/></svg></a>
+<a href="#Month" data-go="Month" aria-label="Savings" data-hint="b" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#34443A"><svg class="i" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></a>
+<a href="#Today" data-go="Today" aria-label="Account" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#34443A"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></a>
+</nav>
+<div style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#16231C;opacity:.85;z-index:6"></div>
+</div></section>
+<section class="scr" id="scr-Health" data-name="Health" aria-hidden="true"><div style="width:390px;height:844px;position:relative;overflow:hidden;background:#F3F6F1;font-family:Inter,sans-serif;color:#16231C;font-weight:300">
+<div style="position:absolute;right:-150px;top:-120px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle, rgba(250,214,90,.5), rgba(250,214,90,0) 68%)"></div>
+<div style="position:absolute;left:-170px;top:480px;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle, rgba(126,206,168,.45), rgba(126,206,168,0) 70%)"></div>
+
+<div style="height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 34px;position:relative;z-index:2">
+<span style="font-size:16px;font-weight:600">1:24</span>
+<div style="position:absolute;left:50%;top:11px;transform:translateX(-50%);width:122px;height:34px;border-radius:20px;background:#000"></div>
+<div style="display:flex;gap:6px;align-items:center">
+<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1" fill="#16231C"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#16231C"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#16231C"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#16231C"/></svg>
+<svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM2.8 6.3a7.4 7.4 0 0 1 10.4 0l-1.4 1.4a5.4 5.4 0 0 0-7.6 0zM0 3.5a11.3 11.3 0 0 1 16 0l-1.4 1.4a9.3 9.3 0 0 0-13.2 0z" fill="#16231C"/></svg>
+<svg width="27" height="13" viewBox="0 0 27 13" aria-hidden="true"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="#16231C" stroke-opacity=".4"/><rect x="2" y="2" width="17" height="9" rx="2" fill="#16231C"/><rect x="25" y="4.5" width="1.5" height="4" rx=".75" fill="#16231C" fill-opacity=".4"/></svg>
+</div>
+</div>
+
+<div style="position:relative;z-index:2;padding:10px 20px 0;display:flex;flex-direction:column;gap:12px">
+<header style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+<a href="#Today" data-go="Today" aria-label="Back" class="ic" style="width:44px;height:44px"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></a>
+<h1 style="margin:0;font-size:19px;font-weight:400">Panel health</h1>
+<button aria-label="More" class="ic" style="width:44px;height:44px;color:#16231C;cursor:pointer"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r=".8"/><circle cx="12" cy="12" r=".8"/><circle cx="19" cy="12" r=".8"/></svg></button>
+</header>
+
+<section class="g" style="border-radius:30px;padding:20px">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<span style="font-size:12px;font-weight:400;padding:6px 10px;border-radius:20px;background:rgba(22,35,28,.05);color:#56655C">Today, 7 AM to now</span>
+<span style="font-size:12px;font-weight:400;padding:6px 10px;border-radius:20px;background:rgba(194,65,45,.08);color:#C2412D">Rs 208 lost today</span>
+</div>
+<div style="display:flex;align-items:baseline;gap:10px;margin-top:12px">
+<span style="font-size:42px;line-height:1.1">-14%</span>
+<span style="font-size:13px;color:#56655C;font-weight:400">vs a clear day here</span>
+</div>
+<p style="margin:4px 0 0;font-size:13px;color:#66756C;font-weight:400">Left as is, about Rs 6,200 a month</p>
+<svg viewBox="0 0 310 110" width="310" height="110" style="display:block;margin-top:14px" role="img" aria-label="Output today vs a clear day">
+<defs><linearGradient id="hf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2B800" stop-opacity=".32"/><stop offset="1" stop-color="#F2B800" stop-opacity="0"/></linearGradient></defs>
+<path d="M0 36H310M0 70H310M0 104H310" stroke="rgba(22,35,28,.08)" fill="none"/>
+<path d="M0 104L0 99.8L31 81.2L62 56L93 35.6L124 24.8L155 21.2L186 22.4L198.4 22.4L198.4 104Z" fill="url(#hf)"/>
+<polyline points="0,99.2 31,77.6 62,48.8 93,24.8 124,11.6 155,8 186,9.2 217,20 248,39.2 279,68 310,96.8" fill="none" stroke="rgba(22,35,28,.4)" stroke-width="1.5" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="0,99.8 31,81.2 62,56 93,35.6 124,24.8 155,21.2 186,22.4 198.4,22.4" fill="none" stroke="#E0A800" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M198.4 22.4V104" stroke="rgba(224,168,0,.6)" stroke-dasharray="2 4"/>
+<circle cx="198.4" cy="22.4" r="5" fill="#F2B800"/>
+</svg>
+<div style="display:flex;justify-content:space-between;margin-top:6px;font-size:11px;font-weight:400;color:#66756C">
+<span>7 AM</span><span>10 AM</span><span>1 PM</span><span>4 PM</span><span>5 PM</span>
+</div>
+<div style="display:flex;gap:16px;margin-top:12px;font-size:12px;font-weight:400;color:#56655C">
+<span style="display:flex;align-items:center;gap:6px"><span style="width:14px;height:2px;border-radius:1px;background:#F2B800"></span>Your panels</span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:14px;height:0;border-top:2px dashed rgba(22,35,28,.4)"></span>Clear day</span>
+</div>
+</section>
+
+<section class="g" style="border-radius:30px;padding:20px;display:flex;flex-direction:column;gap:8px">
+<h2 style="margin:0 0 6px;font-size:16px;font-weight:400">Why it's happening</h2>
+<div class="row">
+<span class="ic" style="color:#9A6600"><svg class="i" viewBox="0 0 24 24"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg></span>
+<div style="flex:1"><div style="font-size:15px;font-weight:400">Dust on panels</div><div style="font-size:12px;color:#66756C;font-weight:400;margin-top:2px">Last cleaned 41 days ago</div></div>
+<span style="font-size:13px;font-weight:500;color:#9A6600">92% likely</span>
+</div>
+<div class="row">
+<span class="ic" style="color:#34443A"><svg class="i" viewBox="0 0 24 24"><path d="M12 2v2M4.9 4.9l1.4 1.4M20 12h2M19.1 4.9l-1.4 1.4M15.9 12.6a4 4 0 0 0-5.9-4.6"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6z"/></svg></span>
+<div style="flex:1"><div style="font-size:15px;font-weight:400">Shade on 2 panels</div><div style="font-size:12px;color:#66756C;font-weight:400;margin-top:2px">String B, after 3:40 PM</div></div>
+<span style="font-size:13px;font-weight:500;color:#56655C">Rs 40 a day</span>
+</div>
+<div class="row">
+<span class="ic" style="color:#1E8A5A"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h3M12 15l2 2 3-4"/></svg></span>
+<div style="flex:1"><div style="font-size:15px;font-weight:400">Inverter</div><div style="font-size:12px;color:#66756C;font-weight:400;margin-top:2px">Working at 97.8%</div></div>
+<span style="font-size:13px;font-weight:500;color:#1E8A5A">Healthy</span>
+</div>
+</section>
+
+<a href="#Plan" data-go="Plan" data-hint="a" style="height:56px;border-radius:28px;background:#1E3B2F;color:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:500;margin-top:4px">See the fix<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+</div>
+<div style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#16231C;opacity:.85;z-index:6"></div>
+</div></section>
+<section class="scr" id="scr-Plan" data-name="Plan" aria-hidden="true"><div style="width:390px;height:844px;position:relative;overflow:hidden;background:#F3F6F1;font-family:Inter,sans-serif;color:#16231C;font-weight:300">
+<div style="position:absolute;right:-150px;top:-120px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle, rgba(250,214,90,.5), rgba(250,214,90,0) 68%)"></div>
+<div style="position:absolute;left:-170px;top:500px;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle, rgba(126,206,168,.45), rgba(126,206,168,0) 70%)"></div>
+
+<div style="height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 34px;position:relative;z-index:2">
+<span style="font-size:16px;font-weight:600">1:25</span>
+<div style="position:absolute;left:50%;top:11px;transform:translateX(-50%);width:122px;height:34px;border-radius:20px;background:#000"></div>
+<div style="display:flex;gap:6px;align-items:center">
+<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1" fill="#16231C"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#16231C"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#16231C"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#16231C"/></svg>
+<svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM2.8 6.3a7.4 7.4 0 0 1 10.4 0l-1.4 1.4a5.4 5.4 0 0 0-7.6 0zM0 3.5a11.3 11.3 0 0 1 16 0l-1.4 1.4a9.3 9.3 0 0 0-13.2 0z" fill="#16231C"/></svg>
+<svg width="27" height="13" viewBox="0 0 27 13" aria-hidden="true"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="#16231C" stroke-opacity=".4"/><rect x="2" y="2" width="17" height="9" rx="2" fill="#16231C"/><rect x="25" y="4.5" width="1.5" height="4" rx=".75" fill="#16231C" fill-opacity=".4"/></svg>
+</div>
+</div>
+
+<div style="position:relative;z-index:2;padding:10px 20px 0;display:flex;flex-direction:column;gap:12px">
+<header style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+<a href="#Health" data-go="Health" aria-label="Back" class="ic" style="width:44px;height:44px"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></a>
+<h1 style="margin:0;font-size:19px;font-weight:400">Your fix plan</h1>
+<button aria-label="Notifications" class="ic" style="width:44px;height:44px;color:#16231C;cursor:pointer"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button>
+</header>
+
+<section class="g" style="border-radius:30px;padding:20px">
+<span style="display:inline-block;font-size:12px;font-weight:400;padding:6px 10px;border-radius:20px;background:rgba(22,35,28,.05);color:#56655C">Made for your 10 kW system</span>
+<h2 style="margin:14px 0 0;font-size:26px;font-weight:300">Win back 12% output</h2>
+<p style="margin:6px 0 0;font-size:14px;color:#56655C;font-weight:400">3 steps · pays for itself in about 15 days</p>
+<div style="display:flex;margin-top:16px;border-radius:20px;background:linear-gradient(135deg,#FFEFB0,#E4F4EA);border:1px solid #FFFFFF">
+<div style="flex:1;padding:14px 0;text-align:center"><div style="font-size:18px;font-weight:400;color:#9A6600">+12%</div><div style="font-size:11px;color:#56655C;font-weight:400;margin-top:4px">Output</div></div>
+<div style="flex:1;padding:14px 0;text-align:center;border-left:1px solid rgba(22,35,28,.08);border-right:1px solid rgba(22,35,28,.08)"><div style="font-size:18px;font-weight:400">Rs 5,000</div><div style="font-size:11px;color:#56655C;font-weight:400;margin-top:4px">Back each month</div></div>
+<div style="flex:1;padding:14px 0;text-align:center"><div style="font-size:18px;font-weight:400">Rs 2,500</div><div style="font-size:11px;color:#56655C;font-weight:400;margin-top:4px">One-time cost</div></div>
+</div>
+</section>
+
+<section class="g" style="border-radius:30px;padding:20px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
+<span class="ic" style="color:#9A6600"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></span>
+<div><h2 style="margin:0;font-size:16px;font-weight:400">What we'll do</h2><p style="margin:2px 0 0;font-size:12px;color:#66756C;font-weight:400">You can change any step later</p></div>
+</div>
+<div class="row">
+<span class="n">1</span>
+<div style="flex:1"><div style="font-size:15px;font-weight:400">Panel cleaning</div><div style="font-size:12px;color:#66756C;font-weight:400;margin-top:2px">Sat 12 Dec, 8 AM</div></div>
+<span style="font-size:14px;font-weight:400">Rs 2,500</span>
+</div>
+<div class="row">
+<span class="n">2</span>
+<div style="flex:1"><div style="font-size:15px;font-weight:400">Heavy loads in sun hours</div><div style="font-size:12px;color:#66756C;font-weight:400;margin-top:2px">Pump and washer, 11 AM to 2 PM</div></div>
+<span style="font-size:14px;font-weight:400;color:#1E8A5A">Free</span>
+</div>
+<div class="row">
+<span class="n">3</span>
+<div style="flex:1"><div style="font-size:15px;font-weight:400">Output alert</div><div style="font-size:12px;color:#66756C;font-weight:400;margin-top:2px">If it drops 10% below a clear day</div></div>
+<span style="font-size:14px;font-weight:400;color:#1E8A5A">Free</span>
+</div>
+</section>
+
+<a href="#Confirm" data-go="Confirm" data-hint="a" style="height:56px;border-radius:28px;background:#1E3B2F;color:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:500;margin-top:4px">Apply plan<svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></a>
+<a href="#Today" data-go="Today" class="g" style="height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:400"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Remind me tomorrow</a>
+</div>
+<div style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#16231C;opacity:.85;z-index:6"></div>
+</div></section>
+<section class="scr" id="scr-Confirm" data-name="Confirm" aria-hidden="true"><div style="width:390px;height:844px;position:relative;overflow:hidden;background:transparent;font-family:Inter,sans-serif;color:#16231C;font-weight:300">
+
+<a href="#Plan" data-go="Plan" aria-label="Close" style="position:absolute;inset:0;background:rgba(232,238,230,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)" class="ovl"></a>
+<div style="position:absolute;left:0;right:0;top:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 34px;pointer-events:none">
+<span style="font-size:16px;font-weight:600">1:25</span>
+<div style="position:absolute;left:50%;top:11px;transform:translateX(-50%);width:122px;height:34px;border-radius:20px;background:#000"></div>
+<div style="display:flex;gap:6px;align-items:center">
+<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1" fill="#16231C"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#16231C"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#16231C"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#16231C"/></svg>
+<svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM2.8 6.3a7.4 7.4 0 0 1 10.4 0l-1.4 1.4a5.4 5.4 0 0 0-7.6 0zM0 3.5a11.3 11.3 0 0 1 16 0l-1.4 1.4a9.3 9.3 0 0 0-13.2 0z" fill="#16231C"/></svg>
+<svg width="27" height="13" viewBox="0 0 27 13" aria-hidden="true"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="#16231C" stroke-opacity=".4"/><rect x="2" y="2" width="17" height="9" rx="2" fill="#16231C"/><rect x="25" y="4.5" width="1.5" height="4" rx=".75" fill="#16231C" fill-opacity=".4"/></svg>
+</div>
+</div>
+
+<div class="sheet" style="position:absolute;left:12px;right:12px;bottom:12px;border-radius:40px;padding:24px;box-sizing:border-box;background:rgba(255,255,255,.94);border:1px solid #FFFFFF;box-shadow:0 -20px 60px rgba(30,59,47,.14);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);display:flex;flex-direction:column;align-items:center">
+<div style="width:40px;height:4px;border-radius:2px;background:rgba(22,35,28,.15);margin-bottom:20px"></div><a href="#Plan" data-go="Plan" aria-label="Close" class="ic" style="position:absolute;top:16px;right:16px;width:40px;height:40px"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></a>
+<div style="width:64px;height:64px;border-radius:50%;background:#1E3B2F;color:#FFFFFF;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 10px rgba(30,59,47,.08)"><svg class="i" style="width:28px;height:28px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg></div>
+<h1 style="margin:20px 0 0;font-size:24px;font-weight:300">Apply this plan?</h1>
+<p style="margin:8px 0 0;font-size:14px;line-height:1.5;color:#56655C;font-weight:400;text-align:center">We'll book the cleaning and turn on your smart schedule. Free to change or cancel until Fri 11 Dec, 6 PM.</p>
+
+<div style="align-self:stretch;margin-top:18px;padding:8px 16px;border-radius:24px;background:rgba(255,255,255,.7);border:1px solid rgba(22,35,28,.08)">
+<div class="r" style="border-bottom:1px solid rgba(22,35,28,.05)"><span class="ic" style="width:34px;height:34px;color:#34443A"><svg class="i" style="width:17px;height:17px" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span style="flex:1;font-size:14px;color:#56655C;font-weight:400">Cleaning visit</span><span style="font-size:14px;font-weight:500">Sat 12 Dec, 8 AM</span></div>
+<div class="r" style="border-bottom:1px solid rgba(22,35,28,.05)"><span class="ic" style="width:34px;height:34px;color:#34443A"><svg class="i" style="width:17px;height:17px" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></span><span style="flex:1;font-size:14px;color:#56655C;font-weight:400">Cost</span><span style="font-size:14px;font-weight:500">Rs 2,500</span></div>
+<div class="r" style="border-bottom:1px solid rgba(22,35,28,.05)"><span class="ic" style="width:34px;height:34px;color:#34443A"><svg class="i" style="width:17px;height:17px" viewBox="0 0 24 24"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></svg></span><span style="flex:1;font-size:14px;color:#56655C;font-weight:400">Expected gain</span><span style="font-size:14px;font-weight:500;color:#1E8A5A">+12% output</span></div>
+<div class="r"><span class="ic" style="width:34px;height:34px;color:#34443A"><svg class="i" style="width:17px;height:17px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span style="flex:1;font-size:14px;color:#56655C;font-weight:400">Pays back in</span><span style="font-size:14px;font-weight:500">About 15 days</span></div>
+</div>
+
+<div style="align-self:stretch;display:flex;gap:10px;margin-top:20px">
+<a href="#Plan" data-go="Plan" style="flex:1;height:56px;border-radius:28px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:400;background:rgba(22,35,28,.05);border:1px solid rgba(22,35,28,.08);box-sizing:border-box">Cancel</a>
+<a href="#Applied" data-go="Applied" data-hint="a" style="flex:1.4;height:56px;border-radius:28px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:500;background:#1E3B2F;color:#FFFFFF">Confirm and book</a>
+</div>
+</div>
+</div></section>
+<section class="scr" id="scr-Applied" data-name="Applied" aria-hidden="true"><div style="width:390px;height:844px;position:relative;overflow:hidden;background:#F3F6F1;font-family:Inter,sans-serif;color:#16231C;font-weight:300">
+<div style="position:absolute;left:50%;top:40px;transform:translateX(-50%);width:460px;height:420px;border-radius:50%;background:radial-gradient(circle, rgba(126,206,168,.4), rgba(126,206,168,0) 62%)"></div>
+<div style="position:absolute;right:-160px;top:300px;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle, rgba(250,214,90,.45), rgba(250,214,90,0) 68%)"></div>
+
+<div style="height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 34px;position:relative;z-index:2">
+<span style="font-size:16px;font-weight:600">1:26</span>
+<div style="position:absolute;left:50%;top:11px;transform:translateX(-50%);width:122px;height:34px;border-radius:20px;background:#000"></div>
+<div style="display:flex;gap:6px;align-items:center">
+<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1" fill="#16231C"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#16231C"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#16231C"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#16231C"/></svg>
+<svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM2.8 6.3a7.4 7.4 0 0 1 10.4 0l-1.4 1.4a5.4 5.4 0 0 0-7.6 0zM0 3.5a11.3 11.3 0 0 1 16 0l-1.4 1.4a9.3 9.3 0 0 0-13.2 0z" fill="#16231C"/></svg>
+<svg width="27" height="13" viewBox="0 0 27 13" aria-hidden="true"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="#16231C" stroke-opacity=".4"/><rect x="2" y="2" width="17" height="9" rx="2" fill="#16231C"/><rect x="25" y="4.5" width="1.5" height="4" rx=".75" fill="#16231C" fill-opacity=".4"/></svg>
+</div>
+</div>
+
+<a href="#Today" data-go="Today" aria-label="Close" class="ic" style="position:absolute;right:20px;top:64px;width:44px;height:44px;z-index:3"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></a>
+
+<div data-enter style="position:absolute;left:90px;top:96px;width:210px;height:210px;border-radius:50%;background:rgba(255,255,255,.4);border:1px solid rgba(22,35,28,.08);display:flex;align-items:center;justify-content:center;z-index:2">
+<div style="width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center">
+<div style="width:96px;height:96px;border-radius:50%;background:rgba(30,138,90,.12);display:flex;align-items:center;justify-content:center">
+<div style="width:68px;height:68px;border-radius:50%;background:#1E8A5A;color:#FFFFFF;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 30px rgba(30,138,90,.35)"><svg class="i" style="width:32px;height:32px;stroke-width:2.2" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div>
+</div>
+</div>
+</div>
+<span class="ic g float" style="position:absolute;left:44px;top:132px;width:48px;height:48px;border-radius:50%;color:#9A6600;z-index:3"><svg class="i" viewBox="0 0 24 24"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg></span>
+<span class="ic g float" style="position:absolute;right:46px;top:178px;width:44px;height:44px;border-radius:50%;color:#34443A;z-index:3"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+<span class="ic g float" style="position:absolute;left:252px;top:270px;width:44px;height:44px;border-radius:50%;color:#9A6600;z-index:3"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg></span>
+
+<div data-enter style="position:absolute;left:20px;right:20px;top:326px;z-index:2;text-align:center">
+<h1 style="margin:0;font-size:28px;font-weight:300">Plan applied</h1>
+<p style="margin:8px 0 0;font-size:14px;line-height:1.5;color:#56655C;font-weight:400">Cleaning is booked and your smart schedule is on. We'll check your output after the visit.</p>
+</div>
+
+<section class="g" style="position:absolute;left:20px;right:20px;top:432px;border-radius:30px;padding:20px;display:flex;flex-direction:column;gap:8px;z-index:2">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+<h2 style="margin:0;font-size:16px;font-weight:400">What happens next</h2>
+<span style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:400;padding:6px 10px;border-radius:20px;background:rgba(242,184,0,.16);color:#9A6600"><svg class="i" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Tracking</span>
+</div>
+<div class="row">
+<span class="ic" style="width:34px;height:34px;color:#1E8A5A"><svg class="i" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
+<div style="flex:1"><div style="font-size:15px;font-weight:400">Cleaning booked</div><div style="font-size:12px;color:#66756C;font-weight:400;margin-top:2px">Sat 12 Dec, 8 AM</div></div>
+<span style="font-size:12px;font-weight:400;color:#1E8A5A">Just now</span>
+</div>
+<div class="row">
+<span class="ic" style="width:34px;height:34px;color:#1E8A5A"><svg class="i" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
+<div style="flex:1"><div style="font-size:15px;font-weight:400">Smart schedule on</div><div style="font-size:12px;color:#66756C;font-weight:400;margin-top:2px">11 AM to 2 PM daily</div></div>
+<span style="font-size:12px;font-weight:400;color:#1E8A5A">Active</span>
+</div>
+<div class="row">
+<span class="ic" style="width:34px;height:34px;color:#1E8A5A"><svg class="i" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
+<div style="flex:1"><div style="font-size:15px;font-weight:400">Output alert set</div><div style="font-size:12px;color:#66756C;font-weight:400;margin-top:2px">10% below a clear day</div></div>
+<span style="font-size:12px;font-weight:400;color:#1E8A5A">Active</span>
+</div>
+<div class="row" style="opacity:.55">
+<span class="ic" style="width:34px;height:34px;color:#56655C"><svg class="i" style="width:16px;height:16px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+<div style="flex:1"><div style="font-size:15px;font-weight:400">Output check</div><div style="font-size:12px;color:#66756C;font-weight:400;margin-top:2px">Results on Sat evening</div></div>
+<span style="font-size:12px;font-weight:400;color:#56655C">Pending</span>
+</div>
+</section>
+
+<div style="position:absolute;left:0;right:0;bottom:0;height:230px;background:linear-gradient(to bottom, rgba(243,246,241,0), #F3F6F1 45%);z-index:4"></div>
+<div style="position:absolute;left:20px;right:20px;bottom:30px;display:flex;flex-direction:column;gap:10px;z-index:5">
+<a href="#Today" data-go="Today" data-hint="a" style="height:56px;border-radius:28px;background:#1E3B2F;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:500">Back to Today</a>
+<a href="#Plan" data-go="Plan" class="g" style="height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:400"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>View plan</a>
+</div>
+<div style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#16231C;opacity:.85;z-index:6"></div>
+</div></section>
+<section class="scr" id="scr-Month" data-name="Month" aria-hidden="true"><div style="width:390px;height:844px;position:relative;overflow:hidden;background:#F3F6F1;font-family:Inter,sans-serif;color:#16231C;font-weight:300">
+<div style="position:absolute;left:-150px;top:-120px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle, rgba(250,214,90,.5), rgba(250,214,90,0) 68%)"></div>
+<div style="position:absolute;right:-170px;top:470px;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle, rgba(126,206,168,.45), rgba(126,206,168,0) 70%)"></div>
+
+<div style="height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 34px;position:relative;z-index:2">
+<span style="font-size:16px;font-weight:600">1:27</span>
+<div style="position:absolute;left:50%;top:11px;transform:translateX(-50%);width:122px;height:34px;border-radius:20px;background:#000"></div>
+<div style="display:flex;gap:6px;align-items:center">
+<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1" fill="#16231C"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#16231C"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#16231C"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#16231C"/></svg>
+<svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM2.8 6.3a7.4 7.4 0 0 1 10.4 0l-1.4 1.4a5.4 5.4 0 0 0-7.6 0zM0 3.5a11.3 11.3 0 0 1 16 0l-1.4 1.4a9.3 9.3 0 0 0-13.2 0z" fill="#16231C"/></svg>
+<svg width="27" height="13" viewBox="0 0 27 13" aria-hidden="true"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="#16231C" stroke-opacity=".4"/><rect x="2" y="2" width="17" height="9" rx="2" fill="#16231C"/><rect x="25" y="4.5" width="1.5" height="4" rx=".75" fill="#16231C" fill-opacity=".4"/></svg>
+</div>
+</div>
+
+<div style="position:relative;z-index:2;padding:10px 20px 0;display:flex;flex-direction:column;gap:12px">
+<header style="display:flex;align-items:center;justify-content:space-between">
+<div><h1 style="margin:0;font-size:26px;font-weight:300">Savings</h1><p style="margin:4px 0 0;font-size:13px;color:#56655C;font-weight:400">10 kW system · since Mar 2025</p></div>
+<button aria-label="Pick dates" class="ic" style="width:44px;height:44px;color:#16231C;cursor:pointer"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></button>
+</header>
+
+<div class="g" role="tablist" aria-label="Period" style="display:flex;padding:4px;border-radius:22px;margin-top:4px">
+<button class="t" role="tab">Week</button>
+<button class="t" role="tab" aria-selected="true" style="background:#FFFFFF;color:#16231C;font-weight:500;box-shadow:0 4px 12px rgba(30,59,47,.08)">December</button>
+<button class="t" role="tab">Year</button>
+<button class="t" role="tab">All time</button>
+</div>
+
+<section class="g" style="border-radius:30px;padding:20px;background:linear-gradient(155deg,#FFF0B8 0%,#FFF8DE 38%,rgba(255,255,255,.65) 75%);">
+<span style="font-size:13px;color:#56655C;font-weight:400">Saved on your bills</span>
+<div style="font-size:44px;margin-top:6px;line-height:1.1">Rs 6,656</div>
+<p style="margin:4px 0 0;font-size:13px;color:#56655C;font-weight:400">1 to 7 Dec · 128 units from your panels</p>
+<div style="display:flex;justify-content:space-between;align-items:flex-end;height:116px;margin-top:16px" role="img" aria-label="Units made per day, 33 on 1 Dec down to 24.6 so far today">
+<div class="b"><div style="width:28px;height:94px;border-radius:10px;background:linear-gradient(180deg,#F7CF4A,#F2B800)"></div>1</div>
+<div class="b"><div style="width:28px;height:91px;border-radius:10px;background:linear-gradient(180deg,#F7CF4A,#F2B800)"></div>2</div>
+<div class="b"><div style="width:28px;height:89px;border-radius:10px;background:linear-gradient(180deg,#F7CF4A,#F2B800)"></div>3</div>
+<div class="b"><div style="width:28px;height:86px;border-radius:10px;background:linear-gradient(180deg,#F7CF4A,#F2B800)"></div>4</div>
+<div class="b"><div style="width:28px;height:86px;border-radius:10px;background:linear-gradient(180deg,#F7CF4A,#F2B800)"></div>5</div>
+<div class="b"><div style="width:28px;height:83px;border-radius:10px;background:linear-gradient(180deg,#F7CF4A,#F2B800)"></div>6</div>
+<div class="b" style="color:#9A6600"><div style="width:28px;height:70px;border-radius:10px;background:rgba(242,184,0,.18);border:1px dashed #C99500;box-sizing:border-box"></div>Today</div>
+</div>
+<div style="display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px;border-radius:18px;background:rgba(255,255,255,.7);border:1px solid rgba(22,35,28,.08)">
+<svg class="i" style="width:18px;height:18px;color:#9A6600" viewBox="0 0 24 24"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg>
+<span style="font-size:12px;line-height:1.45;color:#56655C;font-weight:400">Output is slipping about 2% a day. Cleaning is booked for Sat 12 Dec.</span>
+</div>
+</section>
+
+<div style="display:flex;gap:12px">
+<section class="g" style="flex:1;border-radius:24px;padding:18px"><div style="font-size:12px;color:#56655C;font-weight:400">Used at home</div><div style="font-size:24px;margin-top:6px">128 <span style="font-size:13px;color:#66756C;font-weight:400">units</span></div></section>
+<section class="g" style="flex:1;border-radius:24px;padding:18px"><div style="font-size:12px;color:#56655C;font-weight:400">Sent to grid</div><div style="font-size:24px;margin-top:6px">82 <span style="font-size:13px;color:#66756C;font-weight:400">units</span></div></section>
+</div>
+
+<section class="g" style="border-radius:24px;padding:20px">
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px;font-weight:400">System payback</span><span style="font-size:15px;font-weight:500;color:#9A6600">49%</span></div>
+<div style="height:8px;border-radius:4px;background:rgba(22,35,28,.08);margin-top:12px"><div style="width:49%;height:8px;border-radius:4px;background:#F2B800"></div></div>
+<div style="display:flex;justify-content:space-between;margin-top:10px;font-size:12px;color:#66756C;font-weight:400"><span>Rs 4,62,000 of Rs 9,40,000</span><span>Done by Oct 2028</span></div>
+</section>
+</div>
+
+<div style="position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(to bottom, rgba(243,246,241,0), #F3F6F1 75%);z-index:4"></div>
+<nav aria-label="Main" class="g" style="position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:40px;background:rgba(255,255,255,.72);z-index:5">
+<a href="#Today" data-go="Today" aria-label="Today" data-hint="a" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#34443A"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg></a>
+<a href="#Health" data-go="Health" aria-label="Panels" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#34443A"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M3 10h18M9 4v12M15 4v12M12 16v4M8 20h8"/></svg></a>
+<a href="#Month" data-go="Month" style="height:52px;display:flex;align-items:center;gap:8px;padding:0 20px;border-radius:26px;background:#1E3B2F;color:#FFFFFF;font-size:14px;font-weight:500"><svg class="i" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>Savings</a>
+<a href="#Today" data-go="Today" aria-label="Account" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#34443A"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></a>
+</nav>
+<div style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#16231C;opacity:.85;z-index:6"></div>
+</div></section>
+</div></div>
+</div>
+<div class="tip" id="tip"><i></i>Tap the glowing button to explore</div>
+</main>
+<script>
+(function(){
+var EASE='cubic-bezier(.22,1,.36,1)';
+var cur=null, visited={}, hintTimer=null;
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function fit(){
+  var bare=window.innerWidth<=520;
+  document.body.classList.toggle('bare',bare);
+  var st=$('#stage'), k;
+  if(bare){k=Math.min(window.innerWidth/390,window.innerHeight/844);}
+  else{k=Math.min(1,(window.innerHeight-150)/874,(window.innerWidth-40)/420);}
+  st.style.transform='scale('+k+')';
+  var h=(bare?844:874), w=(bare?390:420);
+  st.style.marginBottom=(h*k-h)+'px';
+  st.style.marginLeft=st.style.marginRight=((w*k-w)/2)+'px';
+}
+window.addEventListener('resize',fit);
+
+function clearHints(){clearTimeout(hintTimer);$$('.pulse').forEach(function(e){e.classList.remove('pulse','wide')})}
+function hints(name){
+  clearHints();
+  hintTimer=setTimeout(function(){
+    var scr=$('#scr-'+name);
+    var grp=(name==='Today'&&visited.Applied)?'b':'a';
+    $$('[data-hint="'+grp+'"]',scr).forEach(function(e){
+      e.classList.add('pulse'); if(e.offsetWidth>200)e.classList.add('wide');
+    });
+  },reduce?0:2000);
+}
+function enter(scr,skip){
+  if(reduce)return;
+  var els=$$('header, section, [data-enter], a[style*="height:56px"], a[style*="height:52px"], nav',scr).filter(function(e){return !skip||!skip.contains(e)});
+  els.forEach(function(e,i){
+    var nav=e.tagName==='NAV';
+    e.animate(nav?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:650,delay:120+i*70,easing:EASE,fill:'backwards'});
+  });
+}
+function show(name,first){
+  if(!document.getElementById('scr-'+name))name='Today';
+  var prev=cur; cur=name; visited[name]=true;
+  var conf=$('#scr-Confirm'), plan=$('#scr-Plan'), sheet=$('.sheet',conf), ovl=$('.ovl',conf);
+  if(name==='Confirm'){
+    $$('.scr').forEach(function(s){ if(s!==conf&&s!==plan){s.classList.remove('on','under')} });
+    plan.classList.add('on','under'); conf.classList.add('on');
+    if(!reduce){ovl.animate([{opacity:0},{opacity:1}],{duration:400,easing:EASE});
+      sheet.animate([{transform:'translateY(105%)'},{transform:'none'}],{duration:600,easing:EASE});}
+  } else if(prev==='Confirm'&&name==='Plan'&&!reduce){
+    ovl.animate([{opacity:1},{opacity:0}],{duration:350,easing:EASE,fill:'forwards'});
+    var a=sheet.animate([{transform:'none'},{transform:'translateY(105%)'}],{duration:420,easing:EASE,fill:'forwards'});
+    a.onfinish=function(){conf.classList.remove('on');a.cancel();ovl.getAnimations().forEach(function(x){x.cancel()})};
+    plan.classList.remove('under');
+  } else {
+    $$('.scr').forEach(function(s){s.classList.toggle('on',s.id==='scr-'+name);s.classList.remove('under')});
+    enter($('#scr-'+name));
+  }
+  $$('.scr').forEach(function(s){s.setAttribute('aria-hidden',s.classList.contains('on')?'false':'true')});
+  if(!first)history.replaceState(null,'','#'+name);
+  hints(name);
+}
+document.addEventListener('click',function(ev){
+  var a=ev.target.closest('[data-go]'); if(!a)return;
+  ev.preventDefault(); clearHints(); show(a.getAttribute('data-go'));
+});
+$('#brand').addEventListener('click',function(){history.replaceState(null,'',location.pathname);location.reload()});
+
+fit();
+var start=(location.hash||'').slice(1)||'Today';
+requestAnimationFrame(function(){
+  $('#phone').classList.add('in'); $('#tip').classList.add('in');
+  show(start,true);
+});
+})();
+</script>
+</body>
+</html>
